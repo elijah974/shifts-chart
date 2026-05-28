@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traba Slots — Requested vs Completed</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e4e4e7;
+      padding: 32px;
+    }
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 14px;
+      color: #71717a;
+    }
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: #1a1b23;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .stat-card .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #71717a;
+      margin-bottom: 8px;
+    }
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .stat-card .sub {
+      font-size: 13px;
+      color: #71717a;
+      margin-top: 4px;
+    }
+    .stat-card.purple .value { color: #8b5cf6; }
+    .stat-card.green .value { color: #22c55e; }
+    .stat-card.amber .value { color: #f59e0b; }
+    .stat-card.blue .value { color: #3b82f6; }
+    .chart-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #1a1b23;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 480px;
+    }
+    .footer {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      font-size: 12px;
+      color: #52525b;
+      text-align: right;
+    }
+    .yoy-table-container {
+      max-width: 1200px;
+      margin: 16px auto 0;
+    }
+    .yoy-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1a1b23;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .yoy-table th {
+      padding: 12px 16px;
+      text-align: right;
+      color: #71717a;
+      font-weight: 500;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #27272a;
+    }
+    .yoy-table th:first-child { text-align: left; }
+    .yoy-table td {
+      padding: 10px 16px;
+      text-align: right;
+      color: #e4e4e7;
+      border-bottom: 1px solid rgba(39,39,42,0.5);
+    }
+    .yoy-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: #fff;
+    }
+    .yoy-table tr:last-child td { border-bottom: none; }
+    .yoy-table .yoy-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .yoy-badge.positive { background: rgba(34,197,94,0.15); color: #22c55e; }
+    .yoy-badge.partial { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Slots — Requested vs Completed</h1>
+    <p>Monthly view from Aug 2021 to May 2026 &middot; Excludes canceled shifts</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card purple">
+      <div class="label">Total Slots Requested</div>
+      <div class="value" id="totalRequested">—</div>
+      <div class="sub">All time (excl. canceled)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Total Slots Completed</div>
+      <div class="value" id="totalCompleted">—</div>
+      <div class="sub">All time</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="label">Fill Rate</div>
+      <div class="value" id="completionRate">—</div>
+      <div class="sub">Completed / Requested</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">May 2026 (MTD)</div>
+      <div class="value" id="currentMonth">—</div>
+      <div class="sub">Slots requested this month</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-wrapper">
+      <canvas id="slotsChart"></canvas>
+    </div>
+  </div>
+
+  <div class="header" style="margin-top: 40px;">
+    <h1>Quarterly Slots Completed — Year over Year</h1>
+    <p>Same quarter compared across years &middot; Q2 2026 is partial (Apr–May MTD)</p>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-wrapper" style="height: 420px;">
+      <canvas id="yoyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="yoy-table-container">
+    <table class="yoy-table" id="yoyTable"></table>
+  </div>
+
+  <div class="header" style="margin-top: 40px;">
+    <h1>Employment Type Mix — W2 vs 1099</h1>
+    <p>Quarterly slots requested, stacked by percentage &middot; Excludes canceled shifts</p>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-wrapper" style="height: 400px;">
+      <canvas id="empTypeChart"></canvas>
+    </div>
+  </div>
+
+  <div class="header" style="margin-top: 40px;">
+    <h1>Customer Tier Mix</h1>
+    <p>Quarterly slots requested, stacked by percentage &middot; Excludes canceled shifts</p>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-wrapper" style="height: 420px;">
+      <canvas id="tierChart"></canvas>
+    </div>
+  </div>
+
+  <div class="footer">Source: BigQuery traba_prod.fact_shifts &middot; Excludes canceled shifts &middot; Updated May 27, 2026</div>
+
+  <script>
+    const data = [
+      {month:"2021-08",requested:15,completed:11},
+      {month:"2021-09",requested:62,completed:23},
+      {month:"2021-10",requested:280,completed:190},
+      {month:"2021-11",requested:578,completed:487},
+      {month:"2021-12",requested:664,completed:476},
+      {month:"2022-01",requested:448,completed:405},
+      {month:"2022-02",requested:1178,completed:1134},
+      {month:"2022-03",requested:1825,completed:1492},
+      {month:"2022-04",requested:2485,completed:2014},
+      {month:"2022-05",requested:1617,completed:1286},
+      {month:"2022-06",requested:1682,completed:1481},
+      {month:"2022-07",requested:1003,completed:849},
+      {month:"2022-08",requested:2326,completed:2163},
+      {month:"2022-09",requested:3034,completed:2781},
+      {month:"2022-10",requested:3347,completed:3116},
+      {month:"2022-11",requested:2965,completed:2957},
+      {month:"2022-12",requested:3385,completed:3334},
+      {month:"2023-01",requested:3115,completed:3112},
+      {month:"2023-02",requested:5109,completed:5070},
+      {month:"2023-03",requested:6014,completed:6088},
+      {month:"2023-04",requested:6047,completed:6157},
+      {month:"2023-05",requested:7807,completed:7702},
+      {month:"2023-06",requested:6633,completed:6756},
+      {month:"2023-07",requested:6427,completed:6275},
+      {month:"2023-08",requested:7292,completed:6918},
+      {month:"2023-09",requested:11264,completed:10980},
+      {month:"2023-10",requested:15040,completed:15132},
+      {month:"2023-11",requested:13086,completed:13194},
+      {month:"2023-12",requested:12763,completed:13111},
+      {month:"2024-01",requested:11143,completed:11508},
+      {month:"2024-02",requested:13601,completed:14147},
+      {month:"2024-03",requested:16266,completed:16466},
+      {month:"2024-04",requested:17330,completed:18088},
+      {month:"2024-05",requested:21175,completed:21739},
+      {month:"2024-06",requested:19114,completed:18979},
+      {month:"2024-07",requested:23736,completed:23783},
+      {month:"2024-08",requested:24324,completed:24033},
+      {month:"2024-09",requested:22757,completed:22466},
+      {month:"2024-10",requested:27997,completed:27624},
+      {month:"2024-11",requested:27910,completed:27166},
+      {month:"2024-12",requested:29684,completed:29040},
+      {month:"2025-01",requested:22930,completed:23534},
+      {month:"2025-02",requested:22584,completed:22547},
+      {month:"2025-03",requested:25232,completed:24412},
+      {month:"2025-04",requested:31887,completed:29137},
+      {month:"2025-05",requested:35185,completed:33034},
+      {month:"2025-06",requested:33007,completed:31148},
+      {month:"2025-07",requested:37907,completed:36033},
+      {month:"2025-08",requested:39445,completed:37560},
+      {month:"2025-09",requested:40486,completed:39131},
+      {month:"2025-10",requested:46568,completed:45854},
+      {month:"2025-11",requested:50715,completed:49434},
+      {month:"2025-12",requested:57616,completed:58318},
+      {month:"2026-01",requested:41088,completed:42798},
+      {month:"2026-02",requested:36842,completed:36036},
+      {month:"2026-03",requested:41181,completed:39776},
+      {month:"2026-04",requested:42743,completed:38562},
+      {month:"2026-05",requested:44468,completed:33166},
+    ];
+
+    // Stats
+    const totalReq = data.reduce((s,d) => s + d.requested, 0);
+    const totalComp = data.reduce((s,d) => s + d.completed, 0);
+    document.getElementById('totalRequested').textContent = totalReq.toLocaleString();
+    document.getElementById('totalCompleted').textContent = totalComp.toLocaleString();
+    document.getElementById('completionRate').textContent = (totalComp / totalReq * 100).toFixed(1) + '%';
+    const current = data[data.length - 1];
+    document.getElementById('currentMonth').textContent = current.requested.toLocaleString();
+
+    // Build a lookup from month string to data for YoY calculations
+    const dataByMonth = {};
+    data.forEach(d => { dataByMonth[d.month] = d; });
+
+    function getYoY(month, field) {
+      const [y, m] = month.split('-');
+      const prevMonth = (parseInt(y) - 1) + '-' + m;
+      const curr = dataByMonth[month];
+      const prev = dataByMonth[prevMonth];
+      if (!prev || !curr) return null;
+      const currVal = curr[field];
+      const prevVal = prev[field];
+      if (prevVal === 0) return null;
+      return ((currVal - prevVal) / prevVal * 100).toFixed(0);
+    }
+
+    // Chart
+    const ctx = document.getElementById('slotsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => {
+          const [y, m] = d.month.split('-');
+          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          return months[parseInt(m)-1] + ' ' + y.slice(2);
+        }),
+        datasets: [
+          {
+            label: 'Slots Requested',
+            data: data.map(d => d.requested),
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.08)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            borderWidth: 2.5,
+          },
+          {
+            label: 'Slots Completed',
+            data: data.map(d => d.completed),
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34, 197, 94, 0.08)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            borderWidth: 2.5,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: {
+              color: '#a1a1aa',
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 20,
+              font: { size: 13 }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#27272a',
+            titleColor: '#e4e4e7',
+            bodyColor: '#a1a1aa',
+            borderColor: '#3f3f46',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              label: function(ctx) {
+                const val = ctx.parsed.y.toLocaleString();
+                return ' ' + ctx.dataset.label + ': ' + val;
+              },
+              afterBody: function(items) {
+                if (items.length >= 2) {
+                  const idx = items[0].dataIndex;
+                  const month = data[idx].month;
+                  const req = items[0].parsed.y;
+                  const comp = items[1].parsed.y;
+                  const rate = (comp / req * 100).toFixed(1);
+                  const gap = (req - comp).toLocaleString();
+
+                  const lines = ['\n Fill rate: ' + rate + '%  |  Gap: ' + gap + ' slots'];
+
+                  const yoyReq = getYoY(month, 'requested');
+                  const yoyComp = getYoY(month, 'completed');
+
+                  if (yoyReq !== null || yoyComp !== null) {
+                    lines.push('');
+                    lines.push(' YoY Growth');
+                    if (yoyReq !== null) {
+                      const arrow = yoyReq >= 0 ? '+' : '';
+                      lines.push('   Requested: ' + arrow + yoyReq + '%');
+                    }
+                    if (yoyComp !== null) {
+                      const arrow = yoyComp >= 0 ? '+' : '';
+                      lines.push('   Completed: ' + arrow + yoyComp + '%');
+                    }
+                  }
+
+                  return lines;
+                }
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: {
+              color: '#71717a',
+              font: { size: 11 },
+              maxRotation: 45,
+              autoSkip: true,
+              maxTicksLimit: 20,
+            }
+          },
+          y: {
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: {
+              color: '#71717a',
+              font: { size: 12 },
+              callback: function(val) {
+                return val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val;
+              }
+            },
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+    // === Quarterly YoY Chart ===
+    const qData = {
+      2023: {Q1:{req:14238,comp:14270},Q2:{req:20487,comp:20615},Q3:{req:24983,comp:24173},Q4:{req:40889,comp:41437}},
+      2024: {Q1:{req:41010,comp:42121},Q2:{req:57619,comp:58806},Q3:{req:70817,comp:70282},Q4:{req:85591,comp:83830}},
+      2025: {Q1:{req:70746,comp:70493},Q2:{req:100079,comp:93319},Q3:{req:117838,comp:112724},Q4:{req:154899,comp:153606}},
+      2026: {Q1:{req:119111,comp:118610},Q2:{req:87210,comp:71733}},
+    };
+
+    const years = ['2023','2024','2025','2026'];
+    const quarters = ['Q1','Q2','Q3','Q4'];
+    const yearColors = {
+      '2023': { bg: 'rgba(100, 116, 139, 0.6)', border: '#94a3b8' },
+      '2024': { bg: 'rgba(139, 92, 246, 0.6)', border: '#a78bfa' },
+      '2025': { bg: 'rgba(34, 197, 94, 0.6)',  border: '#4ade80' },
+      '2026': { bg: 'rgba(59, 130, 246, 0.6)', border: '#60a5fa' },
+    };
+
+    const yoyCtx = document.getElementById('yoyChart').getContext('2d');
+    new Chart(yoyCtx, {
+      type: 'bar',
+      data: {
+        labels: quarters,
+        datasets: years.map(yr => ({
+          label: yr,
+          data: quarters.map(q => qData[yr][q] ? qData[yr][q].comp : null),
+          backgroundColor: yearColors[yr].bg,
+          borderColor: yearColors[yr].border,
+          borderWidth: 1,
+          borderRadius: 6,
+        }))
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: {
+              color: '#a1a1aa',
+              usePointStyle: true,
+              pointStyle: 'rect',
+              padding: 20,
+              font: { size: 13 }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#27272a',
+            titleColor: '#e4e4e7',
+            bodyColor: '#a1a1aa',
+            borderColor: '#3f3f46',
+            borderWidth: 1,
+            padding: 14,
+            displayColors: true,
+            callbacks: {
+              title: function(items) {
+                return items[0].label;
+              },
+              label: function(ctx) {
+                const yr = years[ctx.datasetIndex];
+                const q = quarters[ctx.dataIndex];
+                const d = qData[yr][q];
+                if (!d) return null;
+                const partial = (yr === '2026' && q === 'Q2') ? ' (partial)' : '';
+                return ' ' + yr + ': ' + d.comp.toLocaleString() + ' completed' + partial;
+              },
+              afterLabel: function(ctx) {
+                const yr = years[ctx.datasetIndex];
+                const q = quarters[ctx.dataIndex];
+                const d = qData[yr][q];
+                if (!d) return '';
+                const prevYr = String(parseInt(yr) - 1);
+                const prev = qData[prevYr] && qData[prevYr][q];
+                if (prev && prev.comp > 0) {
+                  const yoy = ((d.comp - prev.comp) / prev.comp * 100).toFixed(0);
+                  const sign = yoy >= 0 ? '+' : '';
+                  return '     ' + sign + yoy + '% YoY  |  Requested: ' + d.req.toLocaleString();
+                }
+                return '     Requested: ' + d.req.toLocaleString();
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: { color: '#a1a1aa', font: { size: 14, weight: '600' } }
+          },
+          y: {
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: {
+              color: '#71717a',
+              font: { size: 12 },
+              callback: function(val) {
+                return val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val;
+              }
+            },
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+
+    // === YoY Summary Table ===
+    function buildYoYTable() {
+      let html = '<thead><tr><th>Quarter</th>';
+      years.forEach(yr => { html += '<th>' + yr + '</th>'; });
+      html += '<th>Latest YoY</th></tr></thead><tbody>';
+
+      quarters.forEach(q => {
+        html += '<tr><td>' + q + '</td>';
+        years.forEach(yr => {
+          const d = qData[yr] && qData[yr][q];
+          if (d) {
+            const partial = (yr === '2026' && q === 'Q2') ? '*' : '';
+            html += '<td>' + d.comp.toLocaleString() + partial + '</td>';
+          } else {
+            html += '<td style="color:#3f3f46;">—</td>';
+          }
+        });
+        // Latest YoY
+        let latestYoY = null;
+        for (let i = years.length - 1; i >= 1; i--) {
+          const yr = years[i];
+          const prevYr = years[i - 1];
+          const curr = qData[yr] && qData[yr][q];
+          const prev = qData[prevYr] && qData[prevYr][q];
+          if (curr && prev && prev.comp > 0) {
+            latestYoY = { pct: ((curr.comp - prev.comp) / prev.comp * 100).toFixed(0), yr: yr, partial: (yr === '2026' && q === 'Q2') };
+            break;
+          }
+        }
+        if (latestYoY) {
+          const cls = latestYoY.partial ? 'partial' : 'positive';
+          const sign = latestYoY.pct >= 0 ? '+' : '';
+          html += '<td><span class="yoy-badge ' + cls + '">' + sign + latestYoY.pct + '%</span></td>';
+        } else {
+          html += '<td>—</td>';
+        }
+        html += '</tr>';
+      });
+
+      html += '</tbody>';
+      document.getElementById('yoyTable').innerHTML = html;
+    }
+    buildYoYTable();
+
+    // === W2 vs 1099 Stacked Bar ===
+    const empRaw = [
+      {yr:2022,qtr:1,c1099:3450,w2:0},{yr:2022,qtr:2,c1099:5765,w2:0},{yr:2022,qtr:3,c1099:6360,w2:0},{yr:2022,qtr:4,c1099:9680,w2:0},
+      {yr:2023,qtr:1,c1099:13980,w2:0},{yr:2023,qtr:2,c1099:20477,w2:0},{yr:2023,qtr:3,c1099:24854,w2:0},{yr:2023,qtr:4,c1099:40821,w2:0},
+      {yr:2024,qtr:1,c1099:40837,w2:0},{yr:2024,qtr:2,c1099:57344,w2:0},{yr:2024,qtr:3,c1099:70475,w2:0},{yr:2024,qtr:4,c1099:85150,w2:0},
+      {yr:2025,qtr:1,c1099:68514,w2:1901},{yr:2025,qtr:2,c1099:93467,w2:6474},{yr:2025,qtr:3,c1099:107634,w2:9644},{yr:2025,qtr:4,c1099:139359,w2:14614},
+      {yr:2026,qtr:1,c1099:101179,w2:16137},{yr:2026,qtr:2,c1099:63705,w2:17226},
+    ];
+    const empLabels = empRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
+    const empTotals = empRaw.map(d => d.c1099 + d.w2);
+
+    new Chart(document.getElementById('empTypeChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: empLabels,
+        datasets: [
+          {
+            label: '1099',
+            data: empRaw.map((d,i) => (d.c1099 / empTotals[i] * 100)),
+            backgroundColor: '#8b5cf6',
+            borderRadius: { topLeft: 0, topRight: 0 },
+          },
+          {
+            label: 'W2',
+            data: empRaw.map((d,i) => (d.w2 / empTotals[i] * 100)),
+            backgroundColor: '#3b82f6',
+            borderRadius: { topLeft: 4, topRight: 4 },
+          },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: { color: '#71717a', font: { size: 11 }, maxRotation: 45 }
+          },
+          y: {
+            stacked: true,
+            max: 100,
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: {
+              color: '#71717a',
+              font: { size: 12 },
+              callback: v => v + '%',
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top', align: 'end',
+            labels: { color: '#a1a1aa', usePointStyle: true, pointStyle: 'rect', padding: 20, font: { size: 13 } }
+          },
+          tooltip: {
+            backgroundColor: '#27272a', titleColor: '#e4e4e7', bodyColor: '#a1a1aa',
+            borderColor: '#3f3f46', borderWidth: 1, padding: 12,
+            callbacks: {
+              label: function(ctx) {
+                const i = ctx.dataIndex;
+                const d = empRaw[i];
+                const total = empTotals[i];
+                if (ctx.datasetIndex === 0) {
+                  return ' 1099: ' + d.c1099.toLocaleString() + ' (' + (d.c1099/total*100).toFixed(1) + '%)';
+                } else {
+                  return ' W2: ' + d.w2.toLocaleString() + ' (' + (d.w2/total*100).toFixed(1) + '%)';
+                }
+              },
+              afterBody: function(items) {
+                const i = items[0].dataIndex;
+                return '\n Total: ' + empTotals[i].toLocaleString() + ' slots requested';
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // === Customer Tier Stacked Bar ===
+    const tierRaw = [
+      {yr:2022,qtr:1,ent:0,t1:80,t2:0,t3:1127,unt:2243},
+      {yr:2022,qtr:2,ent:0,t1:190,t2:3,t3:1076,unt:4496},
+      {yr:2022,qtr:3,ent:7,t1:29,t2:0,t3:1557,unt:4767},
+      {yr:2022,qtr:4,ent:124,t1:744,t2:66,t3:1176,unt:7570},
+      {yr:2023,qtr:1,ent:295,t1:1659,t2:781,t3:3530,unt:7715},
+      {yr:2023,qtr:2,ent:551,t1:2123,t2:654,t3:3023,unt:14126},
+      {yr:2023,qtr:3,ent:1232,t1:1492,t2:1200,t3:4778,unt:16152},
+      {yr:2023,qtr:4,ent:1974,t1:7241,t2:4196,t3:5557,unt:21853},
+      {yr:2024,qtr:1,ent:2095,t1:10295,t2:3245,t3:6731,unt:18471},
+      {yr:2024,qtr:2,ent:10050,t1:10894,t2:5405,t3:8217,unt:22778},
+      {yr:2024,qtr:3,ent:17428,t1:6565,t2:9614,t3:10286,unt:26582},
+      {yr:2024,qtr:4,ent:20486,t1:11880,t2:10072,t3:10972,unt:31740},
+      {yr:2025,qtr:1,ent:9507,t1:14023,t2:9491,t3:11292,unt:26102},
+      {yr:2025,qtr:2,ent:14597,t1:20826,t2:10035,t3:12818,unt:41665},
+      {yr:2025,qtr:3,ent:31142,t1:18851,t2:14684,t3:14047,unt:38554},
+      {yr:2025,qtr:4,ent:64506,t1:18874,t2:19701,t3:17379,unt:33513},
+      {yr:2026,qtr:1,ent:45592,t1:18332,t2:24659,t3:15684,unt:13049},
+      {yr:2026,qtr:2,ent:32490,t1:15634,t2:15387,t3:11227,unt:6193},
+    ];
+    const tierLabels = tierRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
+    const tierTotals = tierRaw.map(d => d.ent + d.t1 + d.t2 + d.t3 + d.unt);
+    const tierSegments = [
+      { key: 'ent', label: 'Enterprise', color: '#f59e0b' },
+      { key: 't1',  label: 'Tier 1',     color: '#8b5cf6' },
+      { key: 't2',  label: 'Tier 2',     color: '#3b82f6' },
+      { key: 't3',  label: 'Tier 3',     color: '#22c55e' },
+      { key: 'unt', label: 'Untiered',   color: '#52525b' },
+    ];
+
+    new Chart(document.getElementById('tierChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: tierLabels,
+        datasets: tierSegments.map((seg, si) => ({
+          label: seg.label,
+          data: tierRaw.map((d,i) => (d[seg.key] / tierTotals[i] * 100)),
+          backgroundColor: seg.color,
+          borderRadius: si === tierSegments.length - 1 ? { topLeft: 4, topRight: 4 } : 0,
+        }))
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: { color: '#71717a', font: { size: 11 }, maxRotation: 45 }
+          },
+          y: {
+            stacked: true,
+            max: 100,
+            grid: { color: 'rgba(63,63,70,0.3)' },
+            ticks: {
+              color: '#71717a',
+              font: { size: 12 },
+              callback: v => v + '%',
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top', align: 'end',
+            labels: { color: '#a1a1aa', usePointStyle: true, pointStyle: 'rect', padding: 16, font: { size: 13 } }
+          },
+          tooltip: {
+            backgroundColor: '#27272a', titleColor: '#e4e4e7', bodyColor: '#a1a1aa',
+            borderColor: '#3f3f46', borderWidth: 1, padding: 12,
+            callbacks: {
+              label: function(ctx) {
+                const i = ctx.dataIndex;
+                const d = tierRaw[i];
+                const total = tierTotals[i];
+                const seg = tierSegments[ctx.datasetIndex];
+                const val = d[seg.key];
+                return ' ' + seg.label + ': ' + val.toLocaleString() + ' (' + (val/total*100).toFixed(1) + '%)';
+              },
+              afterBody: function(items) {
+                const i = items[0].dataIndex;
+                return '\n Total: ' + tierTotals[i].toLocaleString() + ' slots requested';
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
