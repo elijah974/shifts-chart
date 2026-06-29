@@ -133,7 +133,7 @@
 <body>
   <div class="header">
     <h1>Slots — Requested vs Completed</h1>
-    <p>Monthly view from Aug 2021 to May 2026 &middot; Excludes canceled shifts</p>
+    <p>Monthly view from Aug 2021 to Jun 2026 &middot; Excludes canceled shifts</p>
   </div>
 
   <div class="stats-row">
@@ -153,7 +153,7 @@
       <div class="sub">Completed / Requested</div>
     </div>
     <div class="stat-card blue">
-      <div class="label">May 2026 (MTD)</div>
+      <div class="label">Jun 2026 (MTD)</div>
       <div class="value" id="currentMonth">—</div>
       <div class="sub">Slots requested this month</div>
     </div>
@@ -167,7 +167,7 @@
 
   <div class="header" style="margin-top: 40px;">
     <h1>Quarterly Slots Completed — Year over Year</h1>
-    <p>Same quarter compared across years &middot; Q2 2026 is partial (Apr–May MTD)</p>
+    <p>Same quarter compared across years &middot; Q2 2026 is partial (through Jun 29)</p>
   </div>
 
   <div class="chart-container">
@@ -202,7 +202,7 @@
     </div>
   </div>
 
-  <div class="footer">Source: BigQuery traba_prod.fact_shifts &middot; Excludes canceled shifts &middot; Updated May 27, 2026</div>
+  <div class="footer">Source: BigQuery traba_prod.fact_shifts &middot; Excludes canceled shifts &middot; Updated Jun 29, 2026</div>
 
   <script>
     const data = [
@@ -211,59 +211,60 @@
       {month:"2021-10",requested:280,completed:190},
       {month:"2021-11",requested:578,completed:487},
       {month:"2021-12",requested:664,completed:476},
-      {month:"2022-01",requested:448,completed:405},
+      {month:"2022-01",requested:447,completed:405},
       {month:"2022-02",requested:1178,completed:1134},
       {month:"2022-03",requested:1825,completed:1492},
-      {month:"2022-04",requested:2485,completed:2014},
+      {month:"2022-04",requested:2466,completed:2014},
       {month:"2022-05",requested:1617,completed:1286},
       {month:"2022-06",requested:1682,completed:1481},
-      {month:"2022-07",requested:1003,completed:849},
-      {month:"2022-08",requested:2326,completed:2163},
+      {month:"2022-07",requested:1001,completed:849},
+      {month:"2022-08",requested:2325,completed:2163},
       {month:"2022-09",requested:3034,completed:2781},
       {month:"2022-10",requested:3347,completed:3116},
       {month:"2022-11",requested:2965,completed:2957},
-      {month:"2022-12",requested:3385,completed:3334},
-      {month:"2023-01",requested:3115,completed:3112},
-      {month:"2023-02",requested:5109,completed:5070},
-      {month:"2023-03",requested:6014,completed:6088},
+      {month:"2022-12",requested:3368,completed:3334},
+      {month:"2023-01",requested:3102,completed:3112},
+      {month:"2023-02",requested:4870,completed:5070},
+      {month:"2023-03",requested:6008,completed:6088},
       {month:"2023-04",requested:6047,completed:6157},
-      {month:"2023-05",requested:7807,completed:7702},
+      {month:"2023-05",requested:7797,completed:7702},
       {month:"2023-06",requested:6633,completed:6756},
-      {month:"2023-07",requested:6427,completed:6275},
+      {month:"2023-07",requested:6300,completed:6275},
       {month:"2023-08",requested:7292,completed:6918},
-      {month:"2023-09",requested:11264,completed:10980},
-      {month:"2023-10",requested:15040,completed:15132},
-      {month:"2023-11",requested:13086,completed:13194},
-      {month:"2023-12",requested:12763,completed:13111},
-      {month:"2024-01",requested:11143,completed:11508},
-      {month:"2024-02",requested:13601,completed:14147},
-      {month:"2024-03",requested:16266,completed:16466},
-      {month:"2024-04",requested:17330,completed:18088},
-      {month:"2024-05",requested:21175,completed:21739},
-      {month:"2024-06",requested:19114,completed:18979},
-      {month:"2024-07",requested:23736,completed:23783},
-      {month:"2024-08",requested:24324,completed:24033},
-      {month:"2024-09",requested:22757,completed:22466},
-      {month:"2024-10",requested:27997,completed:27624},
-      {month:"2024-11",requested:27910,completed:27166},
-      {month:"2024-12",requested:29684,completed:29040},
-      {month:"2025-01",requested:22930,completed:23534},
-      {month:"2025-02",requested:22584,completed:22547},
-      {month:"2025-03",requested:25232,completed:24412},
-      {month:"2025-04",requested:31887,completed:29137},
-      {month:"2025-05",requested:35185,completed:33034},
-      {month:"2025-06",requested:33007,completed:31148},
-      {month:"2025-07",requested:37907,completed:36033},
-      {month:"2025-08",requested:39445,completed:37560},
-      {month:"2025-09",requested:40486,completed:39131},
-      {month:"2025-10",requested:46568,completed:45854},
-      {month:"2025-11",requested:50715,completed:49434},
-      {month:"2025-12",requested:57616,completed:58318},
-      {month:"2026-01",requested:41088,completed:42798},
-      {month:"2026-02",requested:36842,completed:36036},
-      {month:"2026-03",requested:41181,completed:39776},
-      {month:"2026-04",requested:42743,completed:38562},
-      {month:"2026-05",requested:44468,completed:33166},
+      {month:"2023-09",requested:11262,completed:10980},
+      {month:"2023-10",requested:15014,completed:15132},
+      {month:"2023-11",requested:13052,completed:13194},
+      {month:"2023-12",requested:12755,completed:13111},
+      {month:"2024-01",requested:10995,completed:11508},
+      {month:"2024-02",requested:13600,completed:14146},
+      {month:"2024-03",requested:16242,completed:16466},
+      {month:"2024-04",requested:17265,completed:18088},
+      {month:"2024-05",requested:21168,completed:21739},
+      {month:"2024-06",requested:18911,completed:18976},
+      {month:"2024-07",requested:23536,completed:23783},
+      {month:"2024-08",requested:24237,completed:24033},
+      {month:"2024-09",requested:22702,completed:22466},
+      {month:"2024-10",requested:27942,completed:27624},
+      {month:"2024-11",requested:27795,completed:27165},
+      {month:"2024-12",requested:29413,completed:29015},
+      {month:"2025-01",requested:22845,completed:23532},
+      {month:"2025-02",requested:22494,completed:22547},
+      {month:"2025-03",requested:25076,completed:24412},
+      {month:"2025-04",requested:31869,completed:29135},
+      {month:"2025-05",requested:35108,completed:33025},
+      {month:"2025-06",requested:32964,completed:31136},
+      {month:"2025-07",requested:37765,completed:36032},
+      {month:"2025-08",requested:39284,completed:37558},
+      {month:"2025-09",requested:40229,completed:39131},
+      {month:"2025-10",requested:46315,completed:45854},
+      {month:"2025-11",requested:50443,completed:49434},
+      {month:"2025-12",requested:57215,completed:58318},
+      {month:"2026-01",requested:40462,completed:42798},
+      {month:"2026-02",requested:36269,completed:36036},
+      {month:"2026-03",requested:40387,completed:39776},
+      {month:"2026-04",requested:40030,completed:38573},
+      {month:"2026-05",requested:39912,completed:38288},
+      {month:"2026-06",requested:41214,completed:33331},
     ];
 
     // Stats
@@ -418,10 +419,10 @@
     });
     // === Quarterly YoY Chart ===
     const qData = {
-      2023: {Q1:{req:14238,comp:14270},Q2:{req:20487,comp:20615},Q3:{req:24983,comp:24173},Q4:{req:40889,comp:41437}},
-      2024: {Q1:{req:41010,comp:42121},Q2:{req:57619,comp:58806},Q3:{req:70817,comp:70282},Q4:{req:85591,comp:83830}},
-      2025: {Q1:{req:70746,comp:70493},Q2:{req:100079,comp:93319},Q3:{req:117838,comp:112724},Q4:{req:154899,comp:153606}},
-      2026: {Q1:{req:119111,comp:118610},Q2:{req:87210,comp:71733}},
+      2023: {Q1:{req:13980,comp:14270},Q2:{req:20477,comp:20615},Q3:{req:24854,comp:24173},Q4:{req:40821,comp:41437}},
+      2024: {Q1:{req:40837,comp:42120},Q2:{req:57344,comp:58803},Q3:{req:70475,comp:70282},Q4:{req:85150,comp:83804}},
+      2025: {Q1:{req:70415,comp:70491},Q2:{req:99941,comp:93296},Q3:{req:117278,comp:112721},Q4:{req:153973,comp:153606}},
+      2026: {Q1:{req:117118,comp:118610},Q2:{req:121156,comp:110192}},
     };
 
     const years = ['2023','2024','2025','2026'];
@@ -570,7 +571,7 @@
       {yr:2023,qtr:1,c1099:13980,w2:0},{yr:2023,qtr:2,c1099:20477,w2:0},{yr:2023,qtr:3,c1099:24854,w2:0},{yr:2023,qtr:4,c1099:40821,w2:0},
       {yr:2024,qtr:1,c1099:40837,w2:0},{yr:2024,qtr:2,c1099:57344,w2:0},{yr:2024,qtr:3,c1099:70475,w2:0},{yr:2024,qtr:4,c1099:85150,w2:0},
       {yr:2025,qtr:1,c1099:68514,w2:1901},{yr:2025,qtr:2,c1099:93467,w2:6474},{yr:2025,qtr:3,c1099:107634,w2:9644},{yr:2025,qtr:4,c1099:139359,w2:14614},
-      {yr:2026,qtr:1,c1099:101179,w2:16137},{yr:2026,qtr:2,c1099:63705,w2:17226},
+      {yr:2026,qtr:1,c1099:100992,w2:16126},{yr:2026,qtr:2,c1099:92579,w2:28577},
     ];
     const empLabels = empRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
     const empTotals = empRaw.map(d => d.c1099 + d.w2);
@@ -662,8 +663,8 @@
       {yr:2025,qtr:2,ent:14597,t1:20826,t2:10035,t3:12818,unt:41665},
       {yr:2025,qtr:3,ent:31142,t1:18851,t2:14684,t3:14047,unt:38554},
       {yr:2025,qtr:4,ent:64506,t1:18874,t2:19701,t3:17379,unt:33513},
-      {yr:2026,qtr:1,ent:45592,t1:18332,t2:24659,t3:15684,unt:13049},
-      {yr:2026,qtr:2,ent:32490,t1:15634,t2:15387,t3:11227,unt:6193},
+      {yr:2026,qtr:1,ent:45590,t1:18332,t2:24623,t3:15626,unt:12947},
+      {yr:2026,qtr:2,ent:49329,t1:23166,t2:24356,t3:15654,unt:8651},
     ];
     const tierLabels = tierRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
     const tierTotals = tierRaw.map(d => d.ent + d.t1 + d.t2 + d.t3 + d.unt);
