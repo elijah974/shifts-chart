@@ -142,7 +142,7 @@
 <body>
   <div class="header">
     <h1>Slots — Requested vs Completed</h1>
-    <p>Monthly view from Aug 2021 to Jul 2026 &middot; Excludes canceled shifts</p>
+    <p>Monthly view from Aug 2021 to Aug 2026 &middot; Excludes canceled shifts</p>
   </div>
 
   <div class="stats-row">
@@ -162,7 +162,7 @@
       <div class="sub">Completed / Requested</div>
     </div>
     <div class="stat-card blue">
-      <div class="label">Jul 2026 (MTD)</div>
+      <div class="label">Aug 2026 (MTD)</div>
       <div class="value" id="currentMonth">—</div>
       <div class="sub">Slots requested this month</div>
     </div>
@@ -176,7 +176,7 @@
 
   <div class="header" style="margin-top: 40px;">
     <h1>Quarterly Slots Completed — Year over Year</h1>
-    <p>Same quarter compared across years &middot; Q3 2026 is partial (Jul 14 MTD)</p>
+    <p>Same quarter compared across years &middot; Q3 2026 is partial (Aug 25 MTD)</p>
   </div>
 
   <div class="chart-container">
@@ -193,7 +193,7 @@
   <div class="section-divider">
     <div class="header" style="margin-top: 0;">
       <h1>Business Revenue</h1>
-      <p>Monthly revenue from Aug 2021 to Jul 2026 &middot; Excludes canceled shifts</p>
+      <p>Monthly revenue from Aug 2021 to Aug 2026 &middot; Excludes canceled shifts</p>
     </div>
   </div>
 
@@ -204,7 +204,7 @@
       <div class="sub">All time (excl. canceled)</div>
     </div>
     <div class="stat-card rose">
-      <div class="label">Jul 2026 Revenue (MTD)</div>
+      <div class="label">Aug 2026 Revenue (MTD)</div>
       <div class="value" id="currentRevenue">—</div>
       <div class="sub">Business revenue this month</div>
     </div>
@@ -214,7 +214,7 @@
       <div class="sub">All-time avg (completed slots)</div>
     </div>
     <div class="stat-card blue">
-      <div class="label">Jun 2026 Revenue</div>
+      <div class="label">Jul 2026 Revenue</div>
       <div class="value" id="lastFullMonthRevenue">—</div>
       <div class="sub">Last full month</div>
     </div>
@@ -228,12 +228,12 @@
 
   <div class="header" style="margin-top: 40px;">
     <h1>Quarterly Revenue — Year over Year</h1>
-    <p>Same quarter compared across years &middot; Q3 2026 is partial (Jul 14 MTD)</p>
+    <p>Same quarter compared across years &middot; Q3 2026 is partial (Aug 25 MTD)</p>
   </div>
 
   <div class="chart-container">
     <div class="chart-wrapper" style="height: 420px;">
-      <canvas id="revYoyChart"></canvas>
+      <canvas id="revYoyChart">
     </div>
   </div>
 
@@ -266,7 +266,7 @@
     </div>
   </div>
 
-  <div class="footer">Source: BigQuery traba_prod.fact_shifts &middot; Excludes canceled shifts &middot; Updated Jul 14, 2026</div>
+  <div class="footer">Source: BigQuery traba_prod.fact_shifts &middot; Excludes canceled shifts &middot; Updated Aug 25, 2026</div>
 
   <script>
     // ==================== DATA ====================
@@ -330,7 +330,8 @@
       {month:"2026-04",requested:40027,completed:42202,revenue:1438185},
       {month:"2026-05",requested:39900,completed:42140,revenue:1455128},
       {month:"2026-06",requested:39978,completed:40918,revenue:1379536},
-      {month:"2026-07",requested:41244,completed:35637,revenue:534930},
+      {month:"2026-07",requested:39626,completed:41625,revenue:1378365},
+      {month:"2026-08",requested:33853,completed:34082,revenue:1086807},
     ];
 
     // ==================== SLOT STATS ====================
@@ -466,7 +467,7 @@
       2023: {Q1:{req:13980,comp:15779},Q2:{req:20477,comp:22687},Q3:{req:24854,comp:26487},Q4:{req:40821,comp:45224}},
       2024: {Q1:{req:40837,comp:44863},Q2:{req:57344,comp:64326},Q3:{req:70475,comp:77348},Q4:{req:85150,comp:91574}},
       2025: {Q1:{req:70415,comp:76161},Q2:{req:99941,comp:101126},Q3:{req:117278,comp:122017},Q4:{req:153973,comp:169669}},
-      2026: {Q1:{req:117115,comp:127639},Q2:{req:119905,comp:125260},Q3:{req:41244,comp:35637}},
+      2026: {Q1:{req:117115,comp:127639},Q2:{req:119905,comp:125260},Q3:{req:73479,comp:75707}},
     };
 
     const years = ['2023','2024','2025','2026'];
@@ -664,7 +665,7 @@
       2023: {Q1:562335,Q2:782541,Q3:902950,Q4:1530756},
       2024: {Q1:1623483,Q2:2211913,Q3:2751690,Q4:3584735},
       2025: {Q1:2831864,Q2:3722464,Q3:4801484,Q4:5920579},
-      2026: {Q1:4531926,Q2:4272849,Q3:534930},
+      2026: {Q1:4531926,Q2:4272849,Q3:2465172},
     };
     const revYears = ['2023','2024','2025','2026'];
 
@@ -784,7 +785,7 @@
       {yr:2023,qtr:1,c1099:13980,w2:0},{yr:2023,qtr:2,c1099:20477,w2:0},{yr:2023,qtr:3,c1099:24854,w2:0},{yr:2023,qtr:4,c1099:40821,w2:0},
       {yr:2024,qtr:1,c1099:40837,w2:0},{yr:2024,qtr:2,c1099:57344,w2:0},{yr:2024,qtr:3,c1099:70475,w2:0},{yr:2024,qtr:4,c1099:85150,w2:0},
       {yr:2025,qtr:1,c1099:68514,w2:1901},{yr:2025,qtr:2,c1099:93467,w2:6474},{yr:2025,qtr:3,c1099:107634,w2:9644},{yr:2025,qtr:4,c1099:139359,w2:14614},
-      {yr:2026,qtr:1,c1099:100992,w2:16123},{yr:2026,qtr:2,c1099:92540,w2:27365},{yr:2026,qtr:3,c1099:25171,w2:16073},
+      {yr:2026,qtr:1,c1099:100992,w2:16123},{yr:2026,qtr:2,c1099:92540,w2:27365},{yr:2026,qtr:3,c1099:49825,w2:23654},
     ];
     const empLabels = empRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
     const empTotals = empRaw.map(d => d.c1099 + d.w2);
@@ -860,7 +861,7 @@
       {yr:2025,qtr:4,ent:64506,t1:18874,t2:19701,t3:17379,unt:33513},
       {yr:2026,qtr:1,ent:45587,t1:18332,t2:24623,t3:15626,unt:12947},
       {yr:2026,qtr:2,ent:48692,t1:23042,t2:24148,t3:15639,unt:8384},
-      {yr:2026,qtr:3,ent:16588,t1:8542,t2:8569,t3:3732,unt:3813},
+      {yr:2026,qtr:3,ent:33232,t1:12923,t2:14802,t3:7520,unt:5002},
     ];
     const tierLabels = tierRaw.map(d => 'Q' + d.qtr + ' ' + d.yr);
     const tierTotals = tierRaw.map(d => d.ent + d.t1 + d.t2 + d.t3 + d.unt);
